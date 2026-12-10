@@ -128,7 +128,7 @@ php artisan infinispan:caches
 
 Os dois ainda estão antes da versão 1.0, e os READMEs listam o que ainda não existe. O cliente Rust não tem autenticação GSSAPI nem propagação de trace-context para o servidor. A extensão PHP não tem os filtros de listener do lado do servidor e não tem binários para Windows.
 
-O Tristan Tarrant, líder do projeto Infinispan, revisou o trabalho e abriu algumas issues com melhorias: flags de operação, um marshaller Protobuf para interoperar com os outros clientes, URIs `hotrod://` e documentação em AsciiDoc. São os próximos passos.
+O time do Infinispan revisou o projeto e sugeriu algumas melhorias, que já estão como issues: flags de operação, um marshaller Protobuf para interoperar com os outros clientes, URIs `hotrod://` e documentação em AsciiDoc. São os próximos passos.
 
 ## 6. Onde acompanhar
 
