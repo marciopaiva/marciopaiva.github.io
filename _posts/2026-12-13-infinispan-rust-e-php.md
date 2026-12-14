@@ -27,14 +27,17 @@ O `hotrod-protocol` cobre quase tudo o que o cliente Java oferece:
 - **roteamento ciente do cluster**: o cliente acompanha a topologia e manda cada requisição direto ao nó dono da chave;
 - autenticação com SCRAM, DIGEST, PLAIN e OAUTHBEARER, e TLS via `rustls`, sem OpenSSL;
 - listeners, near cache, transações, contadores distribuídos e multimap;
-- query remota com Ickle, execução de tarefas remotas e administração remota;
-- failover entre clusters.
+- query remota com Ickle, **continuous query**, execução de tarefas remotas e administração remota;
+- **ProtoStream**, o formato do cliente Java: o que o Rust grava, o Java lê e consulta, e o contrário também;
+- configuração por URI `hotrod://` e failover entre clusters.
 
-Ele é assíncrono, sobre o Tokio, e está publicado no [crates.io](https://crates.io/crates/hotrod-protocol). O CI roda os testes contra servidores Infinispan reais em quatro cenários: nó único, cluster, TLS e dois clusters.
+Com isso ele cobre todas as linhas da [tabela de comparação dos clientes Hot Rod](https://infinispan.org/hotrod-clients/) do site do Infinispan.
+
+Ele é assíncrono, sobre o Tokio, e está publicado no [crates.io](https://crates.io/crates/hotrod-protocol). O CI roda os testes contra servidores Infinispan reais em quatro cenários: nó único, cluster, TLS e dois clusters. Um job a mais confere, contra o cliente Java oficial, que os dois leem os dados um do outro.
 
 ## 3. A extensão PHP
 
-A extensão `infinispan` empacota o cliente Rust com o [ext-php-rs](https://github.com/davidcole1340/ext-php-rs) e mantém as conexões abertas entre requisições. Assim, um worker do PHP-FPM não paga uma conexão e uma autenticação novas a cada request.
+A extensão `infinispan` empacota o cliente Rust com o [ext-php-rs](https://github.com/davidcole1340/ext-php-rs) e mantém as conexões abertas entre requisições. Assim, um worker do PHP-FPM não paga uma conexão e uma autenticação novas a cada request. Ela traz para o PHP quase tudo o que o cliente Rust faz, inclusive query, continuous query e ProtoStream.
 
 Ela é instalada com o [PIE](https://github.com/php/pie), o novo instalador de extensões do PHP, a partir de binários prontos para PHP 8.2 a 8.5:
 
@@ -68,7 +71,7 @@ curl --digest -u admin:password -X POST \
   http://127.0.0.1:11222/rest/v2/caches/demo
 ```
 
-Em Rust, com `hotrod-protocol = "0.9"` e `tokio` no `Cargo.toml`:
+Em Rust, com `hotrod-protocol = "0.13"` e `tokio` no `Cargo.toml`:
 
 ```rust
 use hotrod_protocol::{Expiration, HotRodClient};
@@ -124,13 +127,20 @@ E um comando cria os caches que o store, os locks e as sessões usam:
 php artisan infinispan:caches
 ```
 
-## 5. O que ainda falta
+## 5. Documentação
+
+Cada cliente tem um guia, no formato dos guias dos clientes oficiais do Infinispan, do primeiro servidor até query, listeners, transações e ProtoStream. Todos os exemplos dos guias rodam no CI contra um servidor real, então o código que está lá funciona.
+
+- **[Guia do cliente Rust](https://marciopaiva.github.io/infinispan-hotrod-rs/)**, e a referência da API no [docs.rs](https://docs.rs/hotrod-protocol);
+- **[Guia da extensão PHP](https://marciopaiva.github.io/infinispan-php/)**, com a instalação pelo PIE e um capítulo sobre os pacotes para Laravel, Symfony e PSR.
+
+## 6. O que ainda falta
 
 Os dois ainda estão antes da versão 1.0, e os READMEs listam o que ainda não existe. O cliente Rust não tem autenticação GSSAPI nem propagação de trace-context para o servidor. A extensão PHP não tem os filtros de listener do lado do servidor e não tem binários para Windows.
 
-O time do Infinispan revisou o projeto e sugeriu algumas melhorias, que já estão como issues: flags de operação, um marshaller Protobuf para interoperar com os outros clientes, URIs `hotrod://` e documentação em AsciiDoc. São os próximos passos.
+O time do Infinispan revisou o projeto e sugeriu quatro melhorias: flags de operação, um marshaller Protobuf para interoperar com os outros clientes, URIs `hotrod://` e documentação em AsciiDoc. As quatro já foram entregues.
 
-## 6. Onde acompanhar
+## 7. Onde acompanhar
 
 Tudo é open source, sob as licenças MIT e Apache 2.0:
 
